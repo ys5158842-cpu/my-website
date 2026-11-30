@@ -172,16 +172,16 @@
             <button onclick="switchTab('dashboard')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950">
                 <i class="fa-solid fa-chart-pie ml-2"></i> لوحة الأسعار
             </button>
-            <button onclick="switchTab('calculator')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button onclick="switchTab('calculator')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:bg-slate-800">
                 <i class="fa-solid fa-calculator ml-2"></i> الحاسبة والمحول
             </button>
-            <button onclick="switchTab('charts')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button onclick="switchTab('charts')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:bg-slate-800">
                 <i class="fa-solid fa-chart-line ml-2"></i> الرسوم البيانية
             </button>
-            <button onclick="switchTab('gemini')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-amber-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button onclick="switchTab('gemini')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-amber-600 dark:text-amber-400 hover:bg-slate-100 dark:bg-slate-800">
                 <i class="fa-solid fa-wand-magic-sparkles ml-2"></i> المستشار الذكي
             </button>
-            <button onclick="switchTab('contact')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button onclick="switchTab('contact')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:bg-slate-800">
                 <i class="fa-solid fa-envelope ml-2"></i> اتصل بنا
             </button>
         </div>
@@ -376,7 +376,7 @@
                                 <span class="block font-bold text-sm">فضة نقي عيار 999</span>
                                 <span class="text-xs text-slate-400">السبائك والاستثمار</span>
                             </div>
-                            <span class="text-lg font-black text-slate-800 dark:text-slate-100">103.75 ج.م</span>
+                            <span id="silver-999" class="text-lg font-black text-slate-800 dark:text-slate-100">103.75 ج.م</span>
                         </div>
 
                         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 flex justify-between items-center">
@@ -384,7 +384,7 @@
                                 <span class="block font-bold text-sm">فضة إسترليني عيار 925</span>
                                 <span class="text-xs text-slate-400">المجوف والزيوت</span>
                             </div>
-                            <span class="text-lg font-black text-slate-800 dark:text-slate-100">96.25 ج.م</span>
+                            <span id="silver-925" class="text-lg font-black text-slate-800 dark:text-slate-100">96.25 ج.م</span>
                         </div>
 
                         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 flex justify-between items-center">
@@ -392,7 +392,7 @@
                                 <span class="block font-bold text-sm">فضة عيار 800</span>
                                 <span class="text-xs text-slate-400">سلاسل وإكسسوارات</span>
                             </div>
-                            <span class="text-lg font-black text-slate-800 dark:text-slate-100">83.25 ج.م</span>
+                            <span id="silver-800" class="text-lg font-black text-slate-800 dark:text-slate-100">83.25 ج.م</span>
                         </div>
                     </div>
                 </div>
@@ -764,9 +764,37 @@
 
                 updateAllUI();
                 initOrUpdateGoldChart();
+                fetchLiveSilverPrice();
 
             } catch (error) {
                 console.error('Error fetching live market data:', error);
+            }
+        }
+
+        /* -----------------------------------------------------
+           جلب وتحديث أسعار الفضة فقط عبر Twelve Data
+        ------------------------------------------------------ */
+        async function fetchLiveSilverPrice() {
+            const twelveDataApiKey = 'bded73de3850493599a03b3371d9b3ae';
+            const url = `https://api.twelvedata.com/price?symbol=XAG/USD&apikey=${twelveDataApiKey}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                const silverOunceUSD = data && data.price ? parseFloat(data.price) : 0;
+
+                if (silverOunceUSD > 0 && PRICES.currency.USD > 0) {
+                    const silverGram999 = (silverOunceUSD * PRICES.currency.USD) / 31.1035;
+                    const silver999 = silverGram999.toFixed(2);
+                    const silver925 = (silverGram999 * 0.925).toFixed(2);
+                    const silver800 = (silverGram999 * 0.800).toFixed(2);
+
+                    if (document.getElementById('silver-999')) document.getElementById('silver-999').innerText = silver999 + " ج.م";
+                    if (document.getElementById('silver-925')) document.getElementById('silver-925').innerText = silver925 + " ج.م";
+                    if (document.getElementById('silver-800')) document.getElementById('silver-800').innerText = silver800 + " ج.م";
+                }
+            } catch (error) {
+                console.error('Error fetching live silver price:', error);
             }
         }
 
@@ -1182,4 +1210,4 @@
     <script data-cfasync="false" src="https://bicea.org/14/914f52c65a1bd4c906e058c9404e8ebb"></script>
 
 </body>
-                                </html>
+</html>
