@@ -172,16 +172,16 @@
             <button onclick="switchTab('dashboard')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950">
                 <i class="fa-solid fa-chart-pie ml-2"></i> لوحة الأسعار
             </button>
-            <button onclick="switchTab('calculator')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:bg-slate-800">
+            <button onclick="switchTab('calculator')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
                 <i class="fa-solid fa-calculator ml-2"></i> الحاسبة والمحول
             </button>
-            <button onclick="switchTab('charts')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:bg-slate-800">
+            <button onclick="switchTab('charts')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
                 <i class="fa-solid fa-chart-line ml-2"></i> الرسوم البيانية
             </button>
-            <button onclick="switchTab('gemini')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-amber-600 dark:text-amber-400 hover:bg-slate-100 dark:bg-slate-800">
+            <button onclick="switchTab('gemini')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-amber-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800">
                 <i class="fa-solid fa-wand-magic-sparkles ml-2"></i> المستشار الذكي
             </button>
-            <button onclick="switchTab('contact')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:bg-slate-800">
+            <button onclick="switchTab('contact')" class="w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
                 <i class="fa-solid fa-envelope ml-2"></i> اتصل بنا
             </button>
         </div>
@@ -772,16 +772,22 @@
         }
 
         /* -----------------------------------------------------
-           جلب وتحديث أسعار الفضة فقط عبر Twelve Data
+           جلب وتحديث أسعار الفضة فقط بنفس GoldAPI الخاص بالذهب
         ------------------------------------------------------ */
         async function fetchLiveSilverPrice() {
-            const twelveDataApiKey = 'bded73de3850493599a03b3371d9b3ae';
-            const url = `https://api.twelvedata.com/price?symbol=XAG/USD&apikey=${twelveDataApiKey}`;
+            const goldApiKey = 'goldapi-1145b84e357fb4598e79dfd63de877bb-io';
 
             try {
-                const response = await fetch(url);
-                const data = await response.json();
-                const silverOunceUSD = data && data.price ? parseFloat(data.price) : 0;
+                const response = await fetch("https://www.goldapi.io/api/XAG/USD", {
+                    method: 'GET',
+                    headers: {
+                        'x-access-token': goldApiKey,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const silverData = await response.json();
+                const silverOunceUSD = silverData && silverData.price ? parseFloat(silverData.price) : 0;
 
                 if (silverOunceUSD > 0 && PRICES.currency.USD > 0) {
                     const silverGram999 = (silverOunceUSD * PRICES.currency.USD) / 31.1035;
