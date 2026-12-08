@@ -1064,7 +1064,7 @@
         }
 
         /* -----------------------------------------------------
-           ربط الذكاء الاصطناعي الفعلي (Gemini API)
+           ربط الذكاء الاصطناعي عبر Cloudflare Worker
         ------------------------------------------------------ */
         let isChatLoading = false;
 
@@ -1083,19 +1083,14 @@
             const loadingId = 'loading-' + Date.now();
             appendLoadingMessage(loadingId);
 
-            const apiKey = 'AQ.Ab8RN6JUuA0ZYdp0LxC-YfV5BXsyLPBrnnIWeYQFlpp56U0Q1w';
-            const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
-            const headers = {
-                'Content-Type': 'application/json',
-                'X-goog-api-key': apiKey
-            };
+            const url = 'https://tiny-dew-2620.jjyasser19.workers.dev';
 
             const systemInstruction = `أنت المستشار المالي الذكي لموقع 'التبر الذهبى' المتخصص في متابعة أسعار الذهب والعملات في مصر. سعر الدولار الحي الحالي هو ${PRICES.currency.USD.toFixed(2)} ج.م وعيار 21 هو ${PRICES.gold[21]} ج.م والأونصة العالمية ${PRICES.gold.ounce}$. أجب على استفسارات المستخدمين باحترافية باللغة العربية.`;
 
             try {
                 const response = await fetch(url, {
                     method: 'POST',
-                    headers: headers,
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: systemInstruction + "\n\nسؤال المستخدم: " + text }] }]
                     })
